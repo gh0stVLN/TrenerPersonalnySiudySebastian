@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HUB WIEDZY | SIUDY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-color: #ccff00;
+            --accent-glow: rgba(204, 255, 0, 0.3);
+            --bg-black: #080808;
+            --card-bg: #111111;
+            --text-white: #ffffff;
+            --text-grey: #a0a0a0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+
+        /* Progress Bar */
+        #progress-bar {
+            position: fixed; top: 0; left: 0; height: 3px;
+            background: var(--accent-color); width: 0%; z-index: 1001;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 5%; background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(15px); position: fixed; top: 0;
+            width: 100%; z-index: 1000; border-bottom: 1px solid #1a1a1a;
+        }
+
+        .logo {
+            font-family: 'Anton', sans-serif; font-size: 2rem;
+            color: var(--accent-color); text-transform: uppercase;
+            font-style: italic; letter-spacing: 1px;
+        }
+
+        .hero {
+            height: 60vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            background: radial-gradient(circle at center, rgba(204, 255, 0, 0.05) 0%, transparent 70%), #000;
+            position: relative; border-bottom: 1px solid #1a1a1a;
+        }
+
+        .hero h1 {
+            font-family: 'Anton', sans-serif; font-size: clamp(3rem, 10vw, 6rem);
+            text-transform: uppercase; font-style: italic; line-height: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .hero p { color: var(--accent-color); font-weight: 900; letter-spacing: 4px; font-size: 0.9rem; }
+
+        .categories-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px; padding: 0 10%; margin-top: -50px; position: relative; z-index: 10;
+        }
+
+        .cat-card {
+            background: var(--card-bg); padding: 60px 40px; text-align: center;
+            border: 1px solid #222; cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .cat-card:hover {
+            border-color: var(--accent-color); transform: translateY(-10px);
+            box-shadow: 0 15px 40px var(--accent-glow);
+        }
+
+        .cat-card.active {
+            background-color: var(--accent-color); border-color: var(--accent-color);
+        }
+
+        .cat-card.active h2 { color: #000; }
+
+        .cat-card h2 {
+            font-family: 'Anton', sans-serif; font-size: 2rem; text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .video-section { padding: 100px 10% 50px; display: none; opacity: 0; }
+
+        .video-section.active { display: block; animation: slideUp 0.6s forwards; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: 'Anton', sans-serif; font-size: clamp(2.5rem, 6vw, 4rem);
+            margin-bottom: 40px; color: var(--accent-color); text-transform: uppercase;
+            font-style: italic; border-left: 8px solid var(--accent-color); padding-left: 20px;
+        }
+
+        .theory-note {
+            background: #111; border: 1px solid #222;
+            margin-bottom: 20px; border-radius: 8px; overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .theory-note:hover { border-color: #444; }
+
+        .theory-note summary {
+            padding: 25px; cursor: pointer; font-family: 'Anton', sans-serif;
+            font-size: 1.3rem; text-transform: uppercase; list-style: none;
+            display: flex; justify-content: space-between; align-items: center;
+            letter-spacing: 1px;
+        }
+
+        .theory-note summary::after {
+            content: '↓'; color: var(--accent-color); font-size: 1.5rem; transition: 0.4s;
+        }
+
+        .theory-note[open] summary::after { transform: rotate(180deg); }
+
+        .note-content {
+            padding: 30px; border-top: 1px solid #222; color: #ccc;
+            white-space: pre-wrap; background: rgba(255,255,255,0.02);
+            font-size: 1.05rem;
+        }
+
+        .note-content strong { color: var(--accent-color); font-size: 1.1rem; }
+
+        footer {
+            padding: 60px; text-align: center; border-top: 1px solid #1a1a1a;
+            margin-top: 100px; color: var(--text-grey); font-size: 0.8rem; letter-spacing: 2px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+
+    <nav>
+        <div class="logo">SIUDY</div>
+        <div style="font-weight: 700; font-size: 0.7rem; color: var(--text-grey); text-transform: uppercase; letter-spacing: 2px;">Better to know</div>
+    </nav>
+
+    <section class="hero">
+        <h1>BIBLIOTEKA WIEDZY</h1>
+        <p>WYBIERZ TEMATYKĘ</p>
+    </section>
+
+    <div class="categories-grid">
+        <div class="cat-card" onclick="openModule(event, 'trening')">
+            <h2>ABC Treningu siłowego</h2>
+        </div>
+        <div class="cat-card" onclick="openModule(event, 'dieta')">
+            <h2>Podstawy wiedzy o diecie</h2>
+        </div>
+    </div>
+
+    <section id="trening" class="video-section">
+        <h2 class="section-title">TRENING SIŁOWY</h2>
+        
+        <details class="theory-note">
+            <summary>Co powoduje przyrost mięśni?</summary>
+            <div class="note-content">
+Przyrost masy mięśniowej opiera się głównie na trzech mechanizmach:
+
+<strong>1. Napięcie mechaniczne – najważniejszy czynnik</strong>
+
+To połączenie działania ciężaru oraz rozciągnięcia mięśnia podczas ruchu.
+Mówiąc prosto: im większy ciężar (dopasowany do Twoich możliwości) oraz im większy zakres ruchu pod kontrolą, tym lepszy bodziec do wzrostu mięśni.
+
+W praktyce oznacza to:
+trening z odpowiednim obciążeniem,
+pełny zakres ruchu,
+kontrolowane tempo ćwiczeń,
+progresję ciężaru w czasie.
+
+<strong>2. Stres metaboliczny</strong>
+
+To nagromadzenie metabolitów w pracującym mięśniu, np.:
+mleczanu,
+jonów wodoru,
+nieorganicznego fosforanu.
+Powstaje wtedy charakterystyczne „palenie” mięśni podczas serii.
+
+Największy stres metaboliczny uzyskujemy poprzez:
+dłuższe serie,
+krótkie przerwy,
+dropsety,
+izometrię (przytrzymanie napięcia).
+
+Efekty:
+większa aktywacja włókien mięśniowych,
+większa odpowiedź hormonalna,
+„napompowanie” mięśni.
+To ważny mechanizm, ale mniej istotny niż napięcie mechaniczne.
+
+<strong>3. Uszkodzenia mięśni</strong>
+
+Trening o odpowiedniej intensywności (RPE) powoduje mikrouszkodzenia włókien mięśniowych, które potem się regenerują.
+Kiedyś uważano, że to główna przyczyna wzrostu mięśni, jednak dziś wiemy, że:
+nie są konieczne do hipertrofii,
+mają najmniejsze znaczenie z tych trzech mechanizmów.
+
+Uwaga: nadmierne uszkodzenia mięśni mogą utrudniać regenerację i zwiększać ryzyko kontuzji.
+
+<strong>Ważna wskazówka</strong>
+Po treningu siłowym warto unikać intensywnego rozciągania statycznego, ponieważ może nasilać uszkodzenia mięśni.
+
+<strong>Podsumowanie</strong>
+Jeśli chcesz budować mięśnie, skup się przede wszystkim na:
+Mocnym i technicznym treningu z progresją ciężaru
+Pełnym zakresie ruchu
+Dodatkowym stresie metabolicznym jako uzupełnieniu
+Dobrej regeneracji i rozsądnej objtości treningowej
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Rest Day – dzień regeneracji</summary>
+            <div class="note-content">
+Rest day to zaplanowany dzień wolny od treningu siłowego. Choć często jest niedoceniany, stanowi jeden z kluczowych elementów progresu.
+To właśnie podczas odpoczynku organizm:
+
+odbudowuje uszkodzone włókna mięśniowe,
+adaptuje się do bodźców treningowych,
+regeneruje układ nerwowy,
+uzupełnia zasoby energii,
+zmniejsza poziom zmęczenia.
+
+<strong>Dlaczego rest day jest ważny?</strong>
+Brak odpowiedniej regeneracji może prowadzić do:
+
+spadku wydolności i siły,
+gorszej jakości treningów,
+pogorszenia samopoczucia,
+problemów ze snem,
+zwiększonego ryzyka kontuzji,
+zahamowania progresu.
+
+<strong>Ile dni odpoczynku?</strong>
+To kwestia indywidualna i zależy od:
+
+liczby treningów w tygodniu,
+intensywności planu,
+poziomu zaawansowania,
+jakości snu,
+poziomu stresu,
+ilości spożywanych kalorii.
+
+W praktyce większość osób dobrze funkcjonuje przy 1–3 dniach odpoczynku tygodniowo.
+
+<strong>Warto zapamiętać:</strong>
+Dzień wolny nie oznacza cofania się. To część procesu budowania formy.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>RPE i RIR – kontrola intensywności treningu</summary>
+            <div class="note-content">
+Jednym z najważniejszych elementów skutecznego planu jest odpowiednie dobranie intensywności. Pomagają w tym skale RPE i RIR.
+
+<strong>RPE (Rate of Perceived Exertion)</strong>
+To subiektywna ocena trudności serii w skali od 1 do 10.
+
+Najczęściej stosowane zakresy:
+RPE 6 – lekka seria, duży zapas siły
+RPE 7 – umiarkowany wysiłek
+RPE 8 – około 2 powtórzenia w zapasie
+RPE 9 – około 1 powtórzenie w zapasie
+RPE 10 – maksimum, brak zapasu
+
+<strong>RIR (Reps In Reserve)</strong>
+To liczba powtórzeń, które byłbyś w stanie wykonać po zakończeniu serii.
+
+Przykład:
+Jeśli kończysz serię i czujesz, że wykonałbyś jeszcze 2 powtórzenia:
+RIR 2 = około RPE 8
+
+<strong>Dlaczego warto korzystać z RPE i RIR?</strong>
+
+łatwiejszy dobór ciężaru,
+lepsza kontrola zmęczenia,
+skuteczniejsza progresja,
+mniejsze ryzyko przeciążenia,
+większa świadomość treningowa.
+
+Dla większości osób optymalny zakres pracy:
+RPE 7–9 w seriach roboczych.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Aktywna regeneracja</summary>
+            <div class="note-content">
+Aktywna regeneracja to lekka aktywność wykonywana poza treningiem siłowym, której celem jest wsparcie procesu odnowy organizmu.
+
+<strong>Najlepsze formy:</strong>
+
+spacer,
+lekki rower,
+pływanie rekreacyjne,
+mobility,
+lekkie cardio,
+ćwiczenia oddechowe,
+rozciąganie dynamiczne.
+
+<strong>Korzyści:</strong>
+
+poprawa krążenia,
+zmniejszenie uczucia sztywności,
+szybsza regeneracja,
+lepsze samopoczucie,
+utrzymanie codziennej aktywności.
+
+<strong>Ważna zasada:</strong>
+Aktywna regeneracja ma pomagać, a nie dodatkowo męczyć.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Progresja – podstawa rozwoju</summary>
+            <div class="note-content">
+Organizm rozwija się wtedy, gdy dostaje coraz silniejszy bodziec. Jeśli trening stale wygląda tak samo, efekty z czasem wyhamują.
+
+<strong>Formy progresji:</strong>
+
+zwiększenie ciężaru,
+większa liczba powtórzeń,
+większa liczba serii,
+poprawa techniki,
+większy zakres ruchu,
+lepsza kontrola tempa.
+
+<strong>Najskuteczniejsza progresja:</strong>
+Mała, regularna i długoterminowa.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Technika ponad ciężar</summary>
+            <div class="note-content">
+Zbyt duży ciężar kosztem jakości ruchu najczęściej ogranicza efekty i zwiększa ryzyko kontuzji.
+
+<strong>Priorytety:</strong>
+
+poprawny wzorzec ruchowy
+kontrola ruchu
+stabilizacja
+zakres ruchu
+dopiero potem większe obciążenie
+Dobrze wykonana seria z mniejszym ciężarem często daje lepszy efekt niż seria wykonana niepoprawnie.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Regeneracja – element planu, nie dodatek</summary>
+            <div class="note-content">
+Postęp treningowy nie zachodzi wyłącznie na siłowni. Organizm potrzebuje warunków do odbudowy i adaptacji.
+
+<strong>Fundamenty regeneracji:</strong>
+
+sen 7–9 godzin, odpowiednia ilość kalorii, właściwa podaż białka, nawodnienie, kontrola stresu, dni odpoczynku, rozsądna objętość treningowa.
+            </div>
+        </details>
+    </section>
+
+    <section id="dieta" class="video-section">
+        <h2 class="section-title">DIETA I ŻYWIENIE</h2>
+
+        <details class="theory-note">
+            <summary>Rola makroskładników w diecie</summary>
+            <div class="note-content">
+<strong>Białko</strong>
+Białko składa się z aminokwasów, które budują nasz organizm. Podczas treningu siłowego włókna mięśniowe ulegają mikrouszkodzeniom, a organizm odbudowuje je silniejsze i bardziej wytrzymałe. Dzięki temu mięśnie rosną i adaptują się do większych obciążeń.
+
+Ważne jest jednak, że samo białko nie wystarczy do budowy masy mięśniowej. Potrzebna jest również odpowiednia ilość kalorii, ponieważ to energia umożliwia regenerację i rozwój mięśni. Można powiedzieć, że białko jest „budowniczym”, ale bez energii nie będzie w stanie pracować.
+
+<strong>Węglowodany</strong>
+Węglowodany są głównym źródłem energii dla mięśni. Organizm rozkłada je do glukozy, którą wykorzystuje na bieżąco lub magazynuje w mięśniach w postaci glikogenu.
+Glikogen to zapasowe paliwo dla pracujących mięśni. Im większe zapasy glikogenu, tym dłużej i wydajniej mięśnie mogą pracować. Wpływa to także na wygląd sylwetki – mięśnie są pełniejsze i bardziej „nabite”. Ograniczenie węglowodanów może sprawić, że sylwetka wygląda na bardziej płaską.
+
+<strong>Tłuszcze</strong>
+Tłuszcze nie są bezpośrednią przyczyną otyłości – podobnie jak inne składniki dostarczają energii. Są bardzo ważne dla równowagi hormonalnej, w tym produkcji hormonów płciowych, takich jak testosteron i estrogen.
+Pełnią też ważne funkcje w organizmie:
+wspierają pracę mózgu i narządów,
+umożliwiają wchłanianie witamin A, D, E i K,
+pomagają regulować temperaturę ciała,
+zwiększają uczucie sytości.
+Zbyt mała ilość tłuszczów w diecie może powodować ciągłe uczucie głodu.
+
+<strong>Błonnik</strong>
+Błonnik zaliczamy do węglowodanów. Wspiera pracę jelit, poprawia trawienie i pomaga zapobiegać chorobom układu pokarmowego. Po połączeniu z wodą pęcznieje, co daje uczucie sytości i może ułatwiać kontrolę kalorii.
+Zalecana ilość błonnika to około 10 g na każde 1000 kcal diety. Jeśli występują problemy trawienne, ilość można zwiększyć do 15 g na 1000 kcal. Natomiast nadmiar błonnika może powodować wzdęcia i gazy.
+
+<strong>Podsumowanie</strong>
+Każdy makroskładnik pełni ważną rolę:
+Białko – buduje i regeneruje mięśnie,
+Węglowodany – dostarczają energii,
+Tłuszcze – wspierają hormony i zdrowie organizmu,
+Błonnik – poprawia trawienie i sytość.
+Najważniejsza jest odpowiednio zbilansowana dieta dostosowana do celu.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Czyste vs brudne jedzenie</summary>
+            <div class="note-content">
+Wiele osób uważa, że istnieją produkty „magiczne”, które same w sobie spalają tłuszcz lub budują mięśnie. Przykładem może być popularny schemat jedzenia kurczaka z ryżem jako idealnej diety fitness. W rzeczywistości żaden pojedynczy produkt nie ma takich niezwykłych właściwości.
+
+Takie myślenie często prowadzi do monotonnej diety opartej na kilku produktach spożywanych w kółko. Choć może wydawać się zdrowa, w praktyce ogranicza różnorodność, która jest bardzo ważna dla dostarczania wszystkich potrzebnych składników odżywczych.
+
+Najważniejsze w diecie są przede wszystkim:
+odpowiednia ilość kalorii,
+właściwy rozkład makroskładników,
+regularność,
+dopasowanie diety do celu.
+
+Nie warto dzielić jedzenia na całkowicie „dobre” i „złe”. Każdy produkt może znaleźć miejsce w dobrze zbilansowanej diecie, jeśli spożywany jest z umiarem.
+
+<strong>Podsumowanie</strong>
+Kluczem do zdrowego odżywiania jest balans i elastyczne podejście. Nie trzeba jeść wyłącznie „czysto”, aby osiągnąć dobrą sylwetkę i zdrowie. Najważniejsza jest całość diety, a nie pojedyncze produkty.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Posiłek przedtreningowy</summary>
+            <div class="note-content">
+<strong>Cel posiłku przedtreningowego</strong>
+Głównym zadaniem posiłku przed treningiem jest zapewnienie energii oraz wysokiej wydajności podczas ćwiczeń. Odpowiednio dobrany posiłek pomaga poprawić koncentrację, siłę i wytrzymałość.
+
+<strong>Kiedy zjeść posiłek?</strong>
+Składniki odżywcze po posiłku są wykorzystywane przez organizm nawet przez 2 do 5 godzin, w zależności od rodzaju jedzenia.
+2–3 godziny przed treningiem – pełnowartościowy posiłek zazwyczaj wystarczy i nie ma potrzeby dodatkowego jedzenia tuż przed ćwiczeniami.
+Ponad 5 godzin od ostatniego posiłku – może pojawić się głód i spadek energii, dlatego warto zjeść lekką przekąskę.
+
+<strong>Co zjeść przed treningiem?</strong>
+Jeśli trening wypada długo po ostatnim posiłku, dobrym wyborem będzie:
+odżywka białkowa,
+lekkostrawne węglowodany (np. banan, wafle ryżowe, pieczywo).
+
+<strong>Ile zjeść?</strong>
+Dobrym wyznacznikiem jest spożycie:
+0,3–0,5 g białka na kilogram masy ciała
+0,3–0,5 g węglowodanów na kilogram masy ciała
+Przykład:
+osoba ważąca 100 kg: 30–50 g białka i 30–50 g węglowodanów,
+osoba ważąca 60 kg: 18–30 g białka i 18–30 g węglowodanów.
+
+<strong>Ważna wskazówka</strong>
+Warto testować różne ilości jedzenia przed treningiem. Jeśli po posiłku pojawia się senność lub ciężkość, może to oznaczać, że porcja była zbyt duża i warto ją zmniejszyć.
+
+<strong>Podsumowanie</strong>
+Posiłek przedtreningowy powinien dostarczać energii, ale nie obciążać żołądka. Najlepiej zjeść większy posiłek 2–3 godziny przed treningiem, a w razie potrzeby lekką przekąskę bliżej treningu
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Posiłek potreningowy</summary>
+            <div class="note-content">
+<strong>Czy istnieje „okno anaboliczne”?</strong>
+Popularne przekonanie mówi, że po treningu mamy tylko około godzinę na zjedzenie posiłku, aby mięśnie mogły się regenerować i rosnąć. Jest to jednak mit.
+
+Zjedzenie posiłku po treningu może przynieść korzyści, ale nie trzeba robić tego natychmiast. Proces syntezy białek mięśniowych wzrasta po treningu i utrzymuje się:
+do 24 godzin u osób zaawansowanych,
+nawet do 72 godzin u osób początkujących.
+
+<strong>Kiedy posiłek potreningowy jest ważny?</strong>
+Największe znaczenie ma po treningu siłowym (oporowym), którego celem jest rozwój siły i mięśni.
+Po treningu aerobowym, nastawionym głównie na wytrzymałość (np. rower, bieganie), taki posiłek nie jest aż tak istotny.
+
+<strong>Co jeść po treningu?</strong>
+Najlepiej, aby posiłek zawierał:
+białko – wspiera regenerację i budowę mięśni,
+węglowodany – pomagają uzupełnić zapasy glikogenu mięśniowego.
+
+<strong>Ile białka?</strong>
+Zalecana ilość po treningu to 20–40 g białka:
+około 20 g – kobiety i lżejsi mężczyźni,
+około 40 g – więksi mężczyźni.
+Większa ilość nie zaszkodzi, ale nie przyspieszy proporcjonalnie efektów.
+
+<strong>Przykłady posiłku potreningowego</strong>
+odżywka białkowa + banan,
+jogurt wysokobiałkowy + owoce,
+kurczak z ryżem,
+twaróg + pieczywo + owoc.
+
+<strong>Najważniejsza zasada</strong>
+Największe znaczenie ma nie pojedynczy posiłek po treningu, lecz całkowita ilość kalorii i makroskładników spożyta w ciągu dnia.
+
+<strong>Podsumowanie</strong>
+Posiłek potreningowy wspiera regenerację, szczególnie po treningu siłowym. Najlepiej, aby zawierał białko i węglowodany, ale nie trzeba jeść go natychmiast po zakończeniu ćwiczeń.
+            </div>
+        </details>
+
+        <details class="theory-note">
+            <summary>Jedzenie po 18:00</summary>
+            <div class="note-content">
+<strong>Czy jedzenie po 18:00 tuczy?</strong>
+Popularny mit mówi, że wszystko zjedzone po godzinie 18:00 zamienia się w tłuszcz. To nieprawda. O przybieraniu na wadze decyduje przede wszystkim całkowity bilans kalorii w ciągu dnia, a nie konkretna godzina spożywania posiłków.
+
+<strong>Jedzenie wieczorem a odchudzanie</strong>
+Dla wielu osób jedzenie większej ilości kalorii wieczorem może być korzystne. W ciągu dnia często jesteśmy zajęci pracą lub szkołą, dlatego łatwiej jeść mniej rano i w ciągu dnia, a większą część kalorii zostawić na wieczór.
+Taki sposób odżywiania może ułatwiać trzymanie diety i kontrolę apetytu.
+
+<strong>Węglowodany wieczorem a sen</strong>
+Większe porcje wieczorne, szczególnie zawierające węglowodany, mogą poprawiać jakość snu. Węglowodany wpływają na produkcję serotoniny i melatoniny – hormonów odpowiedzialnych za regulację snu i samopoczucia.
+
+<strong>Korzyści dla osób starszych</strong>
+U osób starszych korzystna może być strategia spożywania większej ilości białka wieczorem (nawet do 70% dziennej podaży białka w jednym posiłku). Nazywa się to protein-pulse feeding.
+Może to pomagać ograniczać ryzyko sarkopenii, czyli utraty masy i siły mięśniowej związanej z wiekiem.
+
+<strong>Najważniejsza zasada</strong>
+Nie godzina jedzenia jest najważniejsza, lecz:
+całkowita liczba kalorii,
+odpowiednia ilość białka,
+jakość diety,
+regularność.
+Dobrym rozwiązaniem jest dostarczanie białka w każdym posiłku.
+
+<strong>Podsumowanie</strong>
+Jedzenie po 18:00 nie tuczy samo w sobie. Wieczorne posiłki mogą nawet pomagać w diecie, poprawiać sytość i jakość snu. Liczy się całokształt żywienia, a nie zegarek.
+            </div>
+        </details>
+    </section>
+
+    <footer>
+        <p>© 2026 SIUDY | EDUCATION HUB</p>
+    </footer>
+
+    <script>
+        // Progress bar logic
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        };
+
+        function openModule(evt, sectionId) {
+            const sections = document.querySelectorAll('.video-section');
+            sections.forEach(s => {
+                s.style.display = 'none';
+                s.classList.remove('active');
+            });
+
+            const cards = document.querySelectorAll('.cat-card');
+            cards.forEach(c => c.classList.remove('active'));
+
+            const targetSection = document.getElementById(sectionId);
+            targetSection.style.display = 'block';
+            setTimeout(() => targetSection.classList.add('active'), 10);
+            
+            evt.currentTarget.classList.add('active');
+
+            window.scrollTo({
+                top: targetSection.offsetTop - 120,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+
+</body>
+</html>
